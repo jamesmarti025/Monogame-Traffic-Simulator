@@ -16,10 +16,18 @@ public class Game1 : Microsoft.Xna.Framework.Game
     private Texture2D _carTexture;
     private Texture2D _pixel;
 
+    private enum RoadAxis
+    {
+        Horizontal,
+        Vertical
+    }
+
     private readonly List<Car> _cars = new();
     private readonly Random _rng = new();
     private double _spawnTimer;
     private const double SpawnIntervalSeconds = 2;
+    private const int RoadThickness = 75;
+    private const int LineThickness = 5;
 
     public Game1()
     {
@@ -59,7 +67,9 @@ public class Game1 : Microsoft.Xna.Framework.Game
         if(_spawnTimer >= SpawnIntervalSeconds)
         {
             _spawnTimer = 0;
-            SpawnHorizontalCar();
+            
+            var axis = _rng.Next(2)==0 ? RoadAxis.Horizontal : RoadAxis.Vertical;
+            SpawnCar(axis);
         }
 
         for(int i=_cars.Count-1; i>=0; i--)
@@ -81,13 +91,11 @@ public class Game1 : Microsoft.Xna.Framework.Game
         int width = GraphicsDevice.Viewport.Width;
         int height = GraphicsDevice.Viewport.Height;
 
-        int roadThickness = 75;
-        int roadMiddleY = GraphicsDevice.Viewport.Height/2 - roadThickness/2;
-        int roadMiddleX = GraphicsDevice.Viewport.Width/2 - roadThickness/2;
+        int roadMiddleY = GraphicsDevice.Viewport.Height/2 - RoadThickness/2;
+        int roadMiddleX = GraphicsDevice.Viewport.Width/2 - RoadThickness/2;
 
-        int lineThickness = 5;
-        int lineMiddleY = GraphicsDevice.Viewport.Height/2 - lineThickness/2;
-        int lineMiddleX = GraphicsDevice.Viewport.Width/2 - lineThickness/2;
+        int lineMiddleY = GraphicsDevice.Viewport.Height/2 - LineThickness/2;
+        int lineMiddleX = GraphicsDevice.Viewport.Width/2 - LineThickness/2;
 
 
         // TODO: Add your drawing code here
@@ -96,28 +104,28 @@ public class Game1 : Microsoft.Xna.Framework.Game
         // horizontal road
         _spriteBatch.Draw(
             _pixel,
-            new Rectangle(-2, roadMiddleY, width+15, roadThickness),
+            new Rectangle(-2, roadMiddleY, width+15, RoadThickness),
             Color.DarkGray
         );
 
         // vertical road
         _spriteBatch.Draw(
             _pixel,
-            new Rectangle(roadMiddleX, 0, roadThickness, height+15),
+            new Rectangle(roadMiddleX, 0, RoadThickness, height+15),
             Color.DarkGray
         );
 
         // horiztonal line
         _spriteBatch.Draw(
             _pixel,
-            new Rectangle(-2, lineMiddleY, width+15, lineThickness),
+            new Rectangle(-2, lineMiddleY, width+15, LineThickness),
             Color.Orange
         );
 
         // vertical line
         _spriteBatch.Draw(
             _pixel,
-            new Rectangle(lineMiddleX, 0, lineThickness, height+15),
+            new Rectangle(lineMiddleX, 0, LineThickness, height+15),
             Color.Orange
         );
 
@@ -128,32 +136,70 @@ public class Game1 : Microsoft.Xna.Framework.Game
         base.Draw(gameTime);
     }
 
-    private void SpawnHorizontalCar()
+    private void SpawnCar(RoadAxis axis)
     {
         int screenWidth = GraphicsDevice.Viewport.Width;
         int screenHeight = GraphicsDevice.Viewport.Height;
 
-        int roadThickness = 75;
-        int roadMiddleY = screenHeight/2 - roadThickness/2;
+        float roadCenterX = screenWidth*0.5f;
+        float roadCenterY = screenHeight*0.5f;
 
-        // Coin flip
-        bool goingRight = _rng.Next(2)==0;
-        var size = new Point (28, 14);
-        float speed = _rng.Next(120, 240);
+        if(axis==RoadAxis.Horizontal)
+        {
+            bool goingRight = _rng.Next(2)==0;
+            var size = new Point (28, 14);
+            float speed = _rng.Next(120, 240);
 
-        // Offsets slightly so the Car sits in a lane
-        // If goingRight is true, evals to the first expression, goes to second if false
-        float laneY = goingRight
-            ? roadMiddleY+roadThickness*0.55f
-            : roadMiddleY+roadThickness*0.20f;
+            float laneY = GetLaneTopLeft(
+                roadCenterY, RoadThickness, LineThickness,
+                size.Y, positiveSide: goingRight
+            );
 
-        Vector2 startPos = goingRight
-            ? new Vector2(-size.X, laneY)
-            : new Vector2(screenWidth, laneY);
-        
-        Vector2 velocity = new Vector2(goingRight ? speed : -speed, 0f);
-        Color tint = goingRight ? Color.IndianRed : Color.Gold;
+            Vector2 startPos = goingRight
+                ? new Vector2(-size.X, laneY)
+                : new Vector2(screenWidth, laneY);
+            
+            Vector2 velocity = new Vector2(goingRight ? speed : -speed, 0f);
+            Color tint = goingRight ? Color.IndianRed : Color.Gold;
 
-        _cars.Add(new Car(startPos, velocity, size, tint));
+            _cars.Add(new Car(startPos, velocity, size, tint));
+        }
+        else if (axis==RoadAxis.Vertical)
+        {
+            bool goingUp = _rng.Next(2)==0;
+            var size = new Point(14, 28);
+            float speed = _rng.Next(120, 240);
+
+            float laneX = GetLaneTopLeft(
+                roadCenterX, RoadThickness, LineThickness,
+                size.X, positiveSide: goingUp
+            );
+
+            Vector2 startPos = goingUp
+                ? new Vector2(laneX, screenHeight)
+                : new Vector2(laneX, -size.Y);
+
+            Vector2 velocity = new Vector2(0f, goingUp ? -speed : speed);
+            Color tint = goingUp ? Color.RoyalBlue : Color.LawnGreen;
+
+            _cars.Add(new Car(startPos, velocity, size, tint));
+        }
+        else{throw new ArgumentOutOfRangeException(nameof(axis), axis, "Given Axis not supported.");}
+    }
+
+    private static float GetLaneTopLeft(
+        float roadCenter, float roadThickness, float lineThickness,
+        float carThickness, bool positiveSide
+    )
+    {
+        float halfRoad = roadThickness*0.5f;
+        float halfLine = lineThickness*0.5f;
+        float laneCenterOffset = (halfRoad+halfLine)*0.5f;
+
+        float laneCenter = positiveSide
+            ? roadCenter+laneCenterOffset
+            : roadCenter-laneCenterOffset;
+
+        return laneCenter-carThickness*0.5f;
     }
 }
