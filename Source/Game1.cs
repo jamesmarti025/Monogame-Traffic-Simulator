@@ -1,80 +1,13 @@
 using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Security.Cryptography.X509Certificates;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+using MonoGame.Framework.Devices.Sensors;
 
 namespace TrafficSimulator;
-
-public class Car
-{
-    private Vector2 position;
-    private Vector2 velocity;
-    private Point size;
-    private Color tint;
-
-    public Car(Vector2 p, Vector2 v, Point s, Color t)
-    {
-        this.position = p;
-        this.velocity = v;
-        this.size = s;
-        this.tint = t;
-    }
-
-    public void Update(GameTime gt)
-    {
-        float dt = (float)gt.ElapsedGameTime.TotalSeconds;
-        position += velocity*dt;
-    }
-
-    public bool IsOffScreen(int screenWidth, int screenHeight, int margin = 64)
-    {
-        if(position.X < -size.X-margin){return true;}       
-        if(position.X > screenWidth+margin){return true;}
-        if(position.X < -size.Y-margin){return true;}
-        if(position.X > screenHeight+margin){return true;}
-
-        return false;
-    }
-
-    public void Draw(SpriteBatch sb, Texture2D text)
-    {
-        var dest = new Rectangle(
-            (int)position.X,
-            (int)position.Y,
-            size.X,
-            size.Y
-        );
-
-        sb.Draw(text, dest, tint);
-    }
-
-    public Vector2 getPosition(){return position;}
-    public Vector2 getVelocity(){return velocity;}
-    public Point getSize(){return size;}
-    public Color getTint(){return tint;}
-
-    public void setPosition(int x, int y)
-    {
-        position.X = x;
-        position.Y = y;
-    }
-
-    public void setVelocity(int x, int y)
-    {
-        velocity.X = x;
-        velocity.Y = y;
-    }
-
-    public void setSize(int x, int y)
-    {
-        size.X = x;
-        size.Y = y;
-    }
-
-    public void setTint(Color c){tint = c;}
-}
 
 public class Game1 : Microsoft.Xna.Framework.Game
 {
@@ -82,6 +15,11 @@ public class Game1 : Microsoft.Xna.Framework.Game
     private SpriteBatch _spriteBatch;
     private Texture2D _carTexture;
     private Texture2D _pixel;
+
+    private readonly List<Car> _cars = new();
+    private readonly Random _rng = new();
+    private double _spawnTimer;
+    private const double SpawnIntervalSeconds = 2;
 
     public Game1()
     {
@@ -117,6 +55,21 @@ public class Game1 : Microsoft.Xna.Framework.Game
 #endif
 
         // TODO: Add your update logic here
+        _spawnTimer += gameTime.ElapsedGameTime.TotalSeconds;
+        if(_spawnTimer >= SpawnIntervalSeconds)
+        {
+            _spawnTimer = 0;
+            SpawnHorizontalCar();
+        }
+
+        for(int i=_cars.Count-1; i>=0; i--)
+        {
+            _cars[i].Update(gameTime);
+            if(_cars[i].IsOffScreen(GraphicsDevice.Viewport.Width, GraphicsDevice.Viewport.Height))
+            {
+                _cars.RemoveAt(i);
+            }
+        }
 
         base.Update(gameTime);
     }
@@ -168,8 +121,39 @@ public class Game1 : Microsoft.Xna.Framework.Game
             Color.Orange
         );
 
+        foreach(var c in _cars){c.Draw(_spriteBatch, _carTexture);}
+
         _spriteBatch.End();
 
         base.Draw(gameTime);
+    }
+
+    private void SpawnHorizontalCar()
+    {
+        int screenWidth = GraphicsDevice.Viewport.Width;
+        int screenHeight = GraphicsDevice.Viewport.Height;
+
+        int roadThickness = 75;
+        int roadMiddleY = screenHeight/2 - roadThickness/2;
+
+        // Coin flip
+        bool goingRight = _rng.Next(2)==0;
+        var size = new Point (28, 14);
+        float speed = _rng.Next(120, 240);
+
+        // Offsets slightly so the Car sits in a lane
+        // If goingRight is true, evals to the first expression, goes to second if false
+        float laneY = goingRight
+            ? roadMiddleY+roadThickness*0.55f
+            : roadMiddleY+roadThickness*0.20f;
+
+        Vector2 startPos = goingRight
+            ? new Vector2(-size.X, laneY)
+            : new Vector2(screenWidth, laneY);
+        
+        Vector2 velocity = new Vector2(goingRight ? speed : -speed, 0f);
+        Color tint = goingRight ? Color.IndianRed : Color.Gold;
+
+        _cars.Add(new Car(startPos, velocity, size, tint));
     }
 }
