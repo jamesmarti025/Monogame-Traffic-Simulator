@@ -24,6 +24,7 @@ public class Game1 : Microsoft.Xna.Framework.Game
 
     private readonly List<Car> _cars = new();
     private readonly List<Road> _roads = new();
+    private readonly List<Road> _centerLines = new();
     private readonly Random _rng = new();
     private double _spawnTimer;
     private const double SpawnIntervalSeconds = 2;
@@ -106,7 +107,7 @@ public class Game1 : Microsoft.Xna.Framework.Game
         _spriteBatch.Begin();
 
         foreach(var r in _roads){r.Draw(_spriteBatch, _pixel);}
-
+        foreach(var l in _centerLines){l.Draw(_spriteBatch, _pixel);}
         foreach(var c in _cars){c.Draw(_spriteBatch, _carTexture);}
 
         _spriteBatch.End();
@@ -117,6 +118,7 @@ public class Game1 : Microsoft.Xna.Framework.Game
     private void SpawnRoads()
     {
         _roads.Clear();
+        _centerLines.Clear();
 
         int width = GraphicsDevice.Viewport.Width;
         int height = GraphicsDevice.Viewport.Height;
@@ -124,8 +126,16 @@ public class Game1 : Microsoft.Xna.Framework.Game
         int roadMiddleX = width/2 - RoadThickness/2;
         int roadMiddleY = height/2 - RoadThickness/2;
 
+        int lineMiddleX = width/2 - LineThickness/2;
+        int lineMiddleY = height/2 - LineThickness/2;
+
+        // Road objects
         _roads.Add(new Road(new Vector2(-2, roadMiddleY), new Point(width + 15, RoadThickness), Color.DarkGray));
         _roads.Add(new Road(new Vector2(roadMiddleX, 0), new Point(RoadThickness, height + 15), Color.DarkGray));
+
+        // Center Lines (reusing Road)
+        _centerLines.Add(new Road(new Vector2(-2, lineMiddleY), new Point(width + 15, LineThickness), Color.Orange));
+        _centerLines.Add(new Road(new Vector2(lineMiddleX, 0), new Point(LineThickness, height + 15), Color.Orange));
     }
 
     private void SpawnCar(RoadAxis axis)

@@ -1,3 +1,4 @@
+using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
@@ -13,7 +14,7 @@ public class Road
     {
         this.position = new Vector2(0, 0);
         this.size = new Point(0, 0);
-        this.color = Color.White*1.0f; 
+        this.color = Color.White*1.0f;
     }
 
     public Road(Vector2 p, Point s, Color c)
@@ -23,7 +24,7 @@ public class Road
         this.color = c;
     }
 
-    public Rectangle Bounds => new(
+    public Rectangle RoadBounds => new(
         (int)position.X,
         (int)position.Y,
         size.X,
@@ -32,6 +33,6 @@ public class Road
 
     public void Draw(SpriteBatch sb, Texture2D text)
     {
-        sb.Draw(text, Bounds, color);
+        sb.Draw(text, RoadBounds, color);
     }
 }
