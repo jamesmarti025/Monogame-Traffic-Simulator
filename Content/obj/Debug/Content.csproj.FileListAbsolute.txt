@@ -83,3 +83,4 @@ C:\Users\jimmy\Monogame\TrafficSimulator\Content\obj\Debug\refint\Content.dll
 C:\Users\jimmy\Monogame\TrafficSimulator\Content\obj\Debug\Content.pdb
 C:\Users\jimmy\Monogame\TrafficSimulator\Content\obj\Debug\Content.genruntimeconfig.cache
 C:\Users\jimmy\Monogame\TrafficSimulator\Content\obj\Debug\ref\Content.dll
+C:\Users\jimmy\Monogame\TrafficSimulator\Content\obj\Debug\Content.sourcelink.json

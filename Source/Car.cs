@@ -5,10 +5,10 @@ namespace TrafficSimulator;
 
 public class Car
 {
-    private Vector2 position;
-    private Vector2 velocity;
-    private Point size;
-    private Color tint;
+    public Vector2 position{get; private set;}
+    public Vector2 velocity{get; private set;}
+    public Point size{get; private set;}
+    public Color tint{get; private set;}
 
     public Car(Vector2 p, Vector2 v, Point s, Color t)
     {
@@ -45,29 +45,4 @@ public class Car
 
         sb.Draw(text, dest, tint);
     }
-
-    public Vector2 GetPosition(){return position;}
-    public Vector2 GetVelocity(){return velocity;}
-    public Point GetSize(){return size;}
-    public Color GetTint(){return tint;}
-
-    public void SetPosition(int x, int y)
-    {
-        position.X = x;
-        position.Y = y;
-    }
-
-    public void SetVelocity(int x, int y)
-    {
-        velocity.X = x;
-        velocity.Y = y;
-    }
-
-    public void SetSize(int x, int y)
-    {
-        size.X = x;
-        size.Y = y;
-    }
-
-    public void SetTint(Color c){tint = c;}
 }

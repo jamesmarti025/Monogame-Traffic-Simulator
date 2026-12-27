@@ -21,3 +21,4 @@ C:\Users\jimmy\Monogame\TrafficSimulator\Platforms\DesktopVK\obj\Debug\net10.0\r
 C:\Users\jimmy\Monogame\TrafficSimulator\Platforms\DesktopVK\obj\Debug\net10.0\TrafficSimulator.pdb
 C:\Users\jimmy\Monogame\TrafficSimulator\Platforms\DesktopVK\obj\Debug\net10.0\TrafficSimulator.DesktopVK.genruntimeconfig.cache
 C:\Users\jimmy\Monogame\TrafficSimulator\Platforms\DesktopVK\obj\Debug\net10.0\ref\TrafficSimulator.dll
+C:\Users\jimmy\Monogame\TrafficSimulator\Platforms\DesktopVK\obj\Debug\net10.0\TrafficSimulator.DesktopVK.sourcelink.json

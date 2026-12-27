@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
-using System.Data;
-using System.Security.Cryptography.X509Certificates;
+//using System.Data;
+//using System.Security.Cryptography.X509Certificates;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
-using MonoGame.Framework.Devices.Sensors;
+//using MonoGame.Framework.Devices.Sensors;
 
 namespace TrafficSimulator;
 
@@ -23,11 +23,13 @@ public class Game1 : Microsoft.Xna.Framework.Game
     }
 
     private readonly List<Car> _cars = new();
+    private readonly List<Road> _roads = new();
     private readonly Random _rng = new();
     private double _spawnTimer;
     private const double SpawnIntervalSeconds = 2;
     private const int RoadThickness = 75;
     private const int LineThickness = 5;
+    //private const int NumberOfRoads = 4;
 
     public Game1()
     {
@@ -51,6 +53,8 @@ public class Game1 : Microsoft.Xna.Framework.Game
         _carTexture = Content.Load<Texture2D>("square");
         _pixel = new Texture2D(GraphicsDevice, 1, 1);
         _pixel.SetData(new[] {Color.White});
+
+        SpawnRoads();
     }
 
     protected override void Update(GameTime gameTime)
@@ -101,39 +105,27 @@ public class Game1 : Microsoft.Xna.Framework.Game
         // TODO: Add your drawing code here
         _spriteBatch.Begin();
 
-        // horizontal road
-        _spriteBatch.Draw(
-            _pixel,
-            new Rectangle(-2, roadMiddleY, width+15, RoadThickness),
-            Color.DarkGray
-        );
-
-        // vertical road
-        _spriteBatch.Draw(
-            _pixel,
-            new Rectangle(roadMiddleX, 0, RoadThickness, height+15),
-            Color.DarkGray
-        );
-
-        // horiztonal line
-        _spriteBatch.Draw(
-            _pixel,
-            new Rectangle(-2, lineMiddleY, width+15, LineThickness),
-            Color.Orange
-        );
-
-        // vertical line
-        _spriteBatch.Draw(
-            _pixel,
-            new Rectangle(lineMiddleX, 0, LineThickness, height+15),
-            Color.Orange
-        );
+        foreach(var r in _roads){r.Draw(_spriteBatch, _pixel);}
 
         foreach(var c in _cars){c.Draw(_spriteBatch, _carTexture);}
 
         _spriteBatch.End();
 
         base.Draw(gameTime);
+    }
+
+    private void SpawnRoads()
+    {
+        _roads.Clear();
+
+        int width = GraphicsDevice.Viewport.Width;
+        int height = GraphicsDevice.Viewport.Height;
+
+        int roadMiddleX = width/2 - RoadThickness/2;
+        int roadMiddleY = height/2 - RoadThickness/2;
+
+        _roads.Add(new Road(new Vector2(-2, roadMiddleY), new Point(width + 15, RoadThickness), Color.DarkGray));
+        _roads.Add(new Road(new Vector2(roadMiddleX, 0), new Point(RoadThickness, height + 15), Color.DarkGray));
     }
 
     private void SpawnCar(RoadAxis axis)
