@@ -1,3 +1,4 @@
+using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
@@ -18,10 +19,10 @@ public class Car
         this.tint = t;
     }
 
-    public void Update(GameTime gt)
+    public void Update(GameTime gt, float speedScale=1f)
     {
         float dt = (float)gt.ElapsedGameTime.TotalSeconds;
-        position += velocity*dt;
+        position += velocity*dt*speedScale;
     }
 
     public bool IsOffScreen(int screenWidth, int screenHeight, int margin=512)
@@ -34,15 +35,41 @@ public class Car
         return false;
     }
 
+    public Rectangle Bounds => new(
+        (int)position.X,
+        (int)position.Y,
+        size.X,
+        size.Y
+    );
+
     public void Draw(SpriteBatch sb, Texture2D text)
     {
-        var dest = new Rectangle(
-            (int)position.X,
-            (int)position.Y,
-            size.X,
-            size.Y
-        );
+        sb.Draw(text, Bounds, tint);
+    }
 
-        sb.Draw(text, dest, tint);
+    public Vector2 ForwardDirection
+    {
+        get
+        {
+            if(velocity==Vector2.Zero)
+                return Vector2.Zero;
+            var dir = velocity;
+            dir.Normalize();
+            return dir;
+        }
+    }
+
+    public Vector2 GetSensorOrigin(float forwardEpsilon = 1f)
+    {
+        Vector2 center = new(position.X+size.X*0.5f, position.Y+size.Y*0.5f);
+        Vector2 dir = ForwardDirection;
+        if(dir==Vector2.Zero)
+            return center;
+        
+        float halfExtent = MathF.Abs(dir.X)>MathF.Abs(dir.Y)
+            ? size.X*0.5f
+            : size.Y*0.5f;
+
+        return center+dir*(halfExtent+forwardEpsilon);
     }
 }

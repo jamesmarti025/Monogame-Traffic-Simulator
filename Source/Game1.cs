@@ -27,7 +27,7 @@ public class Game1 : Microsoft.Xna.Framework.Game
     private readonly List<Road> _centerLines = new();
     private readonly Random _rng = new();
     private double _spawnTimer;
-    private const double SpawnIntervalSeconds = 2;
+    private const double SpawnIntervalSeconds = 0.75;
     private const int RoadThickness = 75;
     private const int LineThickness = 5;
     //private const int NumberOfRoads = 4;
@@ -79,11 +79,16 @@ public class Game1 : Microsoft.Xna.Framework.Game
 
         for(int i=_cars.Count-1; i>=0; i--)
         {
-            _cars[i].Update(gameTime);
+            Car car = _cars[i];
+            float? distanceAhead = GetDistanceToCarAhead(car, _cars, maxRange:180f);
+            // Slows down if another car is within 60 pix ahead
+            float speedScale = (distanceAhead is not null && distanceAhead.Value<60f)
+                ? 0.25f
+                : 1f;
+
+            car.Update(gameTime, speedScale);
             if(_cars[i].IsOffScreen(GraphicsDevice.Viewport.Width, GraphicsDevice.Viewport.Height))
-            {
                 _cars.RemoveAt(i);
-            }
         }
 
         base.Update(gameTime);
@@ -203,5 +208,29 @@ public class Game1 : Microsoft.Xna.Framework.Game
             : roadCenter-laneCenterOffset;
 
         return laneCenter-carThickness*0.5f;
+    }
+
+    private static float? GetDistanceToCarAhead(Car car, List<Car> allCars, float maxRange = 180f)
+    {
+        Vector2 origin = car.GetSensorOrigin();
+        Vector2 direction = car.ForwardDirection;
+        if (direction == Vector2.Zero)
+            return null;
+
+        float? closest = null;
+
+        foreach(var other in allCars)
+        {
+            if(ReferenceEquals(other, car))
+                continue;
+
+            if(Ray2D.TryRaycastAabb(origin, direction, other.Bounds, maxRange, out float hitDistance))
+            {
+                if(closest is null || hitDistance < closest.Value)
+                    closest = hitDistance;
+            }
+        }
+
+        return closest;
     }
 }
